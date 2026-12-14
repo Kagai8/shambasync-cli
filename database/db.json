@@ -1,0 +1,84 @@
+{
+  "farmers": [
+    {
+      "farmer_id": "FRM-61C4E7",
+      "full_name": "Quincy Kagai",
+      "email": "quincy@shamba.co.ke",
+      "phone": "0722678456",
+      "password": "secret123"
+    }
+  ],
+  "farms": [
+    {
+      "farm_id": "SHB-E1BF20",
+      "farmer_id": "FRM-61C4E7",
+      "farm_name": "Delmonte",
+      "owner_name": "Quincy Kagai",
+      "country": "Kenya",
+      "county": "Kiambu County",
+      "sub_county": "Banana",
+      "total_acres": 5.0,
+      "water_source": "Borehole",
+      "letterhead": {
+        "business_header": "Delmonte",
+        "tagline_address": "Banana, Kiambu County, Kenya"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "AST-DF17AD",
+      "asset_type": "LIVESTOCK",
+      "farm_id": "SHB-E1BF20",
+      "name": "Bessie",
+      "tag_code": "DEL-COW-0001",
+      "acquired_date": "2026-12-15",
+      "notes": "",
+      "species": "Cattle",
+      "breed": "Friesian",
+      "weight_kg": 480.0,
+      "health_status": "Healthy"
+    },
+    {
+      "asset_id": "AST-13CD95",
+      "asset_type": "CROP_PLOT",
+      "farm_id": "SHB-E1BF20",
+      "name": "North Maize Block",
+      "tag_code": "DEL-CRP-0001",
+      "acquired_date": "2026-12-15",
+      "notes": "",
+      "crop_type": "Maize",
+      "acres_allocated": 2.5,
+      "expected_harvest_date": "2026-08-15"
+    }
+  ],
+  "care_tasks": [
+    {
+      "task_id": "TASK-001",
+      "title": "Foot & Mouth Vaccination",
+      "category": "Veterinary",
+      "description": "Routine semi-annual livestock immunization."
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Deworming & Mineral Drench",
+      "category": "Veterinary",
+      "description": "Broad-spectrum parasite control and mineral supplement."
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Top-Dress NPK Fertilizer",
+      "category": "Agronomy",
+      "description": "Apply nitrogen-rich fertilizer during active vegetative growth."
+    }
+  ],
+  "assignments": [
+    {
+      "assignment_id": "ASN-554E2F",
+      "asset_id": "AST-DF17AD",
+      "task_id": "TASK-001",
+      "scheduled_date": "2026-12-15",
+      "status": "Pending"
+    }
+  ]
+}
