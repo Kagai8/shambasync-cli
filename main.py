@@ -15,7 +15,7 @@ def run_dashboard(farmer, data: dict, save_fn) -> None:
     """Display the logged-in farmer's menu loop."""
     while True:
         farm = get_farmer_farm(farmer, data["farms"])
-        print(f"\n=== Welcome, {farmer.name} ===")
+        print(f"\n=== Welcome, {farmer.full_name} ===")
         print("1. Create / View My Farm")
         print("2. Add Livestock")
         print("3. Add Crop Plot")
@@ -56,7 +56,7 @@ def main() -> None:
 
     while True:
         print("\n=== SHAMBASYNC CLI ===")
-        print("1. Register Farmer")
+        print("1. Register( Farmer/Owner)")
         print("2. Login")
         print("3. Exit")
         choice = prompt_choice("Choose (1-3): ", ["1", "2", "3"])
