@@ -2,13 +2,14 @@ import uuid
 
 
 class CareTask:
-    """Represents a farm treatment or agronomy task that can apply to many assets (M:N)."""
+    """M:N side -> can be assigned to many FarmAssets via self.assignments."""
 
     def __init__(self, title: str, category: str, description: str = "", task_id: str | None = None):
         self.task_id = task_id or f"TASK-{uuid.uuid4().hex[:6].upper()}"
         self.title = title
         self.category = category.strip().title()
         self.description = description.strip()
+        self.assignments: list = []  # <-- Holds all AssetTaskAssignments using this task
 
     @property
     def title(self) -> str:
@@ -20,6 +21,10 @@ class CareTask:
         if not cleaned:
             raise ValueError("Care task title cannot be empty.")
         self._title = cleaned
+
+    def add_assignment(self, assignment) -> None:
+        if assignment not in self.assignments:
+            self.assignments.append(assignment)
 
     def to_dict(self) -> dict:
         return {

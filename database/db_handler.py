@@ -4,116 +4,40 @@ from models.farmer import Farmer
 from models.farm import Farm
 from models.livestock import Livestock
 from models.crop_plot import CropPlot
+from models.poultry import Poultry
 from models.care_task import CareTask
 from models.asset_task_assignment import AssetTaskAssignment
-from log.logger import get_logger
-
-DEFAULT_DB_PATH = Path(__file__).resolve().parent / "db.json"
-logger = get_logger("shambasync.database")
 
 
 class DatabaseHandler:
-    """Saves and loads OOP objects to database/db.json while preserving 1:N links."""
+    """Persists models to JSON and rebuilds their OOP relationships on load."""
 
-    def __init__(self, db_path: Path | str = DEFAULT_DB_PATH):
+    def __init__(self, db_path: str = "database/db.json"):
         self.db_path = Path(db_path)
+        self._ensure_db_exists()
+
+    def _ensure_db_exists(self) -> None:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         if not self.db_path.exists():
-            self._write_raw(self._default_schema())
+            default_tasks = [
+                CareTask("FMD Vaccination", "Livestock", "Foot-and-mouth vaccine dose").to_dict(),
+                CareTask("Deworming", "Livestock", "Routine broad-spectrum dewormer").to_dict(),
+                CareTask("Drip Irrigation Check", "Crop", "Inspect lines and soil moisture").to_dict(),
+                CareTask("Newcastle Vaccine", "Poultry", "Drinking-water flock immunization").to_dict(),
+            ]
+            self.db_path.write_text(
+                json.dumps(
+                    {"farmers": [], "farms": [], "assets": [], "care_tasks": default_tasks, "assignments": []},
+                    indent=2,
+                )
+            )
 
-    @staticmethod
-    def _default_schema() -> dict:
-        return {
-            "farmers": [],
-            "farms": [],
-            "assets": [],
-            "care_tasks": [
-                {
-                    "task_id": "TASK-001",
-                    "title": "Foot & Mouth Vaccination",
-                    "category": "Veterinary",
-                    "description": "Routine semi-annual livestock immunization.",
-                },
-                {
-                    "task_id": "TASK-002",
-                    "title": "Deworming & Mineral Drench",
-                    "category": "Veterinary",
-                    "description": "Broad-spectrum parasite control and mineral supplement.",
-                },
-                {
-                    "task_id": "TASK-003",
-                    "title": "Top-Dress NPK Fertilizer",
-                    "category": "Agronomy",
-                    "description": "Apply nitrogen-rich fertilizer during vegetative growth.",
-                },
-            ],
-            "assignments": [],
-        }
+    def save_all(self, farmers: list[Farmer], care_tasks: list[CareTask]) -> None:
+        """Traverse the object graph (Farmer -> Farm -> Asset -> Assignment) and save."""
+        farms = [farm for farmer in farmers for farm in farmer.farms]
+        assets = [asset for farm in farms for asset in farm.assets]
+        assignments = [asn for asset in assets for asn in asset.assignments]
 
-    def _write_raw(self, payload: dict) -> None:
-        with self.db_path.open("w", encoding="utf-8") as file:
-            json.dump(payload, file, indent=2)
-
-    def _read_raw(self) -> dict:
-        try:
-            with self.db_path.open("r", encoding="utf-8") as file:
-                return json.load(file)
-        except (json.JSONDecodeError, FileNotFoundError) as exc:
-            logger.error("Error reading %s (%s). Resetting schema.", self.db_path, exc)
-            schema = self._default_schema()
-            self._write_raw(schema)
-            return schema
-
-    def load_all(self) -> dict:
-        """Read database/db.json and rebuild Python objects with 1:N relationships."""
-        raw = self._read_raw()
-
-        farmers = [Farmer.from_dict(item) for item in raw.get("farmers", [])]
-        farms = [Farm.from_dict(item) for item in raw.get("farms", [])]
-
-        assets = []
-        for item in raw.get("assets", []):
-            asset_type = item.get("asset_type")
-            if asset_type == Livestock.ASSET_TYPE:
-                assets.append(Livestock.from_dict(item))
-            elif asset_type == CropPlot.ASSET_TYPE:
-                assets.append(CropPlot.from_dict(item))
-
-        farm_lookup = {farm.farm_id: farm for farm in farms}
-        for asset in assets:
-            parent_farm = farm_lookup.get(asset.farm_id)
-            if parent_farm:
-                parent_farm.add_asset(asset)
-
-        care_tasks = [CareTask.from_dict(item) for item in raw.get("care_tasks", [])]
-        assignments = [AssetTaskAssignment.from_dict(item) for item in raw.get("assignments", [])]
-
-        logger.info(
-            "Loaded %d farmers, %d farms, %d assets, %d tasks, %d assignments.",
-            len(farmers),
-            len(farms),
-            len(assets),
-            len(care_tasks),
-            len(assignments),
-        )
-
-        return {
-            "farmers": farmers,
-            "farms": farms,
-            "assets": assets,
-            "care_tasks": care_tasks,
-            "assignments": assignments,
-        }
-
-    def save_all(
-        self,
-        farmers: list[Farmer],
-        farms: list[Farm],
-        assets: list,
-        care_tasks: list[CareTask],
-        assignments: list[AssetTaskAssignment],
-    ) -> None:
-        """Convert Python objects to dictionaries and write them to database/db.json."""
         payload = {
             "farmers": [f.to_dict() for f in farmers],
             "farms": [fm.to_dict() for fm in farms],
@@ -121,5 +45,46 @@ class DatabaseHandler:
             "care_tasks": [t.to_dict() for t in care_tasks],
             "assignments": [asn.to_dict() for asn in assignments],
         }
-        self._write_raw(payload)
-        logger.info("Saved database snapshot to %s", self.db_path)
+        self.db_path.write_text(json.dumps(payload, indent=2))
+
+    def load_all(self) -> dict:
+        raw = json.loads(self.db_path.read_text())
+
+        farmers = [Farmer.from_dict(item) for item in raw.get("farmers", [])]
+        farms = [Farm.from_dict(item) for item in raw.get("farms", [])]
+        care_tasks = [CareTask.from_dict(item) for item in raw.get("care_tasks", [])]
+        assignments = [AssetTaskAssignment.from_dict(item) for item in raw.get("assignments", [])]
+
+        asset_classes = {"LIVESTOCK": Livestock, "CROP_PLOT": CropPlot, "POULTRY": Poultry}
+        assets = []
+        for item in raw.get("assets", []):
+            cls = asset_classes.get(item.get("asset_type"))
+            if cls:
+                assets.append(cls.from_dict(item))
+
+        # 1. Rebuild Farmer (1) -> Farm (Many)
+        farmers_by_id = {f.farmer_id: f for f in farmers}
+        for farm in farms:
+            owner = farmers_by_id.get(farm.farmer_id)
+            if owner:
+                owner.add_farm(farm)
+
+        # 2. Rebuild Farm (1) -> FarmAsset (Many)
+        farms_by_id = {fm.farm_id: fm for fm in farms}
+        for asset in assets:
+            parent_farm = farms_by_id.get(asset.farm_id)
+            if parent_farm:
+                parent_farm.add_asset(asset)
+
+        # 3. Rebuild FarmAsset (Many) <-> CareTask (Many) via AssetTaskAssignment
+        assets_by_id = {a.asset_id: a for a in assets}
+        tasks_by_id = {t.task_id: t for t in care_tasks}
+        for asn in assignments:
+            asset = assets_by_id.get(asn.asset_id)
+            task = tasks_by_id.get(asn.task_id)
+            if asset:
+                asset.add_assignment(asn)
+            if task:
+                task.add_assignment(asn)
+
+        return {"farmers": farmers, "care_tasks": care_tasks}

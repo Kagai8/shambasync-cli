@@ -3,7 +3,7 @@ from datetime import date
 
 
 class AssetTaskAssignment:
-    """Association class connecting FarmAsset <-> CareTask (Many-to-Many)."""
+    """M:N Bridge Class connecting FarmAsset (asset_id) <-> CareTask (task_id)."""
 
     def __init__(
         self,
@@ -14,8 +14,8 @@ class AssetTaskAssignment:
         assignment_id: str | None = None,
     ):
         self.assignment_id = assignment_id or f"ASN-{uuid.uuid4().hex[:6].upper()}"
-        self.asset_id = asset_id
-        self.task_id = task_id
+        self.asset_id = asset_id  # <-- Foreign Key pointing to FarmAsset.asset_id
+        self.task_id = task_id    # <-- Foreign Key pointing to CareTask.task_id
         self.scheduled_date = scheduled_date or date.today().isoformat()
         self.status = status
 

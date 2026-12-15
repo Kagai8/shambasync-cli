@@ -2,7 +2,7 @@ import uuid
 
 
 class Farm:
-    """Represents a farm owned by a Farmer (1:N) and holding FarmAssets (1:N)."""
+    """Child of Farmer (via farmer_id) and 1:N Parent of FarmAssets (via self.assets)."""
 
     def __init__(
         self,
@@ -18,7 +18,7 @@ class Farm:
         farm_id: str | None = None,
     ):
         self.farm_id = farm_id or f"SHB-{uuid.uuid4().hex[:6].upper()}"
-        self.farmer_id = farmer_id
+        self.farmer_id = farmer_id  # <-- Foreign Key pointing to Farmer.farmer_id
         self.owner_name = owner_name.strip()
         self.farm_name = farm_name
         self.country = country.strip()
@@ -30,8 +30,7 @@ class Farm:
             "business_header": self.farm_title,
             "tagline_address": self.formatted_location,
         }
-        # In-memory One-to-Many collection of FarmAsset instances
-        self.assets: list = []
+        self.assets: list = []  # <-- 1:N list (One Farm -> Many FarmAssets)
 
     @property
     def farm_name(self) -> str:
@@ -64,16 +63,21 @@ class Farm:
         parts = [p for p in (self.sub_county, self.county, self.country) if p]
         return ", ".join(parts)
 
-    def tag_prefix(self) -> str:
-        raw = "".join(self.farm_title.split())
-        return (raw[:3] or "SHB").upper()
-
     def add_asset(self, asset) -> None:
+        """Attach a Livestock, CropPlot, or Poultry asset to this Farm (1:N)."""
+        asset.farm_id = self.farm_id
         if asset not in self.assets:
             self.assets.append(asset)
 
     def allocated_crop_acres(self) -> float:
         return sum(getattr(a, "acres_allocated", 0.0) for a in self.assets)
+
+    def summary(self) -> str:
+        return (
+            f"Farm: {self.farm_title} ({self.farm_id}) | Owner: {self.owner_name} | "
+            f"Location: {self.formatted_location} | Size: {self.total_acres} acres | "
+            f"Water: {self.water_source} | Assets: {len(self.assets)}"
+        )
 
     def to_dict(self) -> dict:
         return {
@@ -105,4 +109,4 @@ class Farm:
         )
 
     def __repr__(self) -> str:
-        return f"Farm(id={self.farm_id!r}, title={self.farm_title!r}, acres={self.total_acres})"
+        return f"Farm(id={self.farm_id!r}, title={self.farm_title!r}, assets={len(self.assets)})"
