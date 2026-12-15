@@ -1,9 +1,10 @@
 import uuid
 from datetime import date
+from models.care_task import CareTask
 
 
 class FarmAsset:
-    """Base parent class for all productive assets on a farm (Livestock & CropPlot)."""
+    """Base asset owned by a Farm (via farm_id) with many CareTasks."""
 
     ASSET_TYPE = "ASSET"
 
@@ -17,29 +18,21 @@ class FarmAsset:
         asset_id: str | None = None,
     ):
         self.asset_id = asset_id or f"AST-{uuid.uuid4().hex[:6].upper()}"
-        self.farm_id = farm_id
-        self.name = name
+        self.farm_id = farm_id  # <-- Foreign Key pointing to Farm.farm_id
+        self.name = name.strip()
         self.tag_code = tag_code.strip().upper()
         self.acquired_date = acquired_date or date.today().isoformat()
         self.notes = notes.strip()
+        self.care_tasks: list[CareTask] = []  # <-- 1:N / M:N list of CareTasks
 
-    @property
-    def name(self) -> str:
-        return self._name
+    def assign_task(self, task: CareTask) -> None:
+        """Link this FarmAsset and CareTask together (M:N)."""
+        if task not in self.care_tasks:
+            self.care_tasks.append(task)
+        task.add_asset(self)
 
-    @name.setter
-    def name(self, value: str) -> None:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Asset name cannot be empty.")
-        self._name = cleaned
-
-    @staticmethod
-    def build_tag_code(farm_prefix: str, category_code: str, sequence_num: int) -> str:
-        return f"{farm_prefix.upper()}-{category_code.upper()}-{sequence_num:04d}"
-
-    def summary(self) -> str:
-        return f"[{self.tag_code}] {self.name} (Acquired: {self.acquired_date})"
+    def describe(self) -> str:
+        return f"[{self.ASSET_TYPE}] {self.name} ({self.tag_code}) - Acquired: {self.acquired_date}"
 
     def to_dict(self) -> dict:
         return {
@@ -50,11 +43,12 @@ class FarmAsset:
             "tag_code": self.tag_code,
             "acquired_date": self.acquired_date,
             "notes": self.notes,
+            "care_tasks": [t.to_dict() for t in self.care_tasks],
         }
 
     @classmethod
     def from_dict(cls, data: dict) -> "FarmAsset":
-        return cls(
+        asset = cls(
             asset_id=data["asset_id"],
             farm_id=data["farm_id"],
             name=data["name"],
@@ -62,3 +56,6 @@ class FarmAsset:
             acquired_date=data.get("acquired_date"),
             notes=data.get("notes", ""),
         )
+        for t_data in data.get("care_tasks", []):
+            asset.assign_task(CareTask.from_dict(t_data))
+        return asset

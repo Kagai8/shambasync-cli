@@ -2,41 +2,43 @@ import uuid
 from datetime import date
 
 
-class AssetTaskAssignment:
-    """Association class connecting FarmAsset <-> CareTask (Many-to-Many)."""
+class CareTask:
+    """Care task that can be linked to many FarmAssets (M:N)."""
 
     def __init__(
         self,
-        asset_id: str,
-        task_id: str,
+        title: str,
+        category: str,
         scheduled_date: str | None = None,
         status: str = "Pending",
-        assignment_id: str | None = None,
+        task_id: str | None = None,
     ):
-        self.assignment_id = assignment_id or f"ASN-{uuid.uuid4().hex[:6].upper()}"
-        self.asset_id = asset_id
-        self.task_id = task_id
+        self.task_id = task_id or f"TASK-{uuid.uuid4().hex[:6].upper()}"
+        self.title = title.strip()
+        self.category = category.strip().title()
         self.scheduled_date = scheduled_date or date.today().isoformat()
         self.status = status
+        self.assets: list = []  # <-- M:N list (One CareTask -> Many FarmAssets)
 
-    def mark_completed(self) -> None:
-        self.status = "Completed"
+    def add_asset(self, asset) -> None:
+        if asset not in self.assets:
+            self.assets.append(asset)
 
     def to_dict(self) -> dict:
         return {
-            "assignment_id": self.assignment_id,
-            "asset_id": self.asset_id,
             "task_id": self.task_id,
+            "title": self.title,
+            "category": self.category,
             "scheduled_date": self.scheduled_date,
             "status": self.status,
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "AssetTaskAssignment":
+    def from_dict(cls, data: dict) -> "CareTask":
         return cls(
-            assignment_id=data["assignment_id"],
-            asset_id=data["asset_id"],
             task_id=data["task_id"],
+            title=data["title"],
+            category=data.get("category", "General"),
             scheduled_date=data.get("scheduled_date"),
             status=data.get("status", "Pending"),
         )
