@@ -1,15 +1,17 @@
 from models.farmer import Farmer
 from cli.validators import prompt_choice
 from cli.auth_cli import register_farmer, login_farmer
-from cli.farm_cli import get_active_farm, manage_farm, add_livestock, add_crop_plot, add_poultry, view_assets
+from cli.farm_cli import manage_farms, add_livestock, add_crop_plot, add_poultry, view_assets
 from cli.task_cli import assign_care_task, view_assignments
 
 
 def run_dashboard(farmer: Farmer, save_fn) -> None:
+    active_farm = farmer.farms[0] if farmer.farms else None
+
     while True:
-        farm = get_active_farm(farmer)
-        print(f"\n=== Welcome, {farmer.full_name} ===")
-        print("1. Create / View My Farm")
+        farm_label = active_farm.farm_title if active_farm else "None yet"
+        print(f"\n=== Welcome, {farmer.full_name} (Active Farm: {farm_label}) ===")
+        print("1. My Farms (View / Create / Switch)")
         print("2. Add Livestock")
         print("3. Add Crop Plot")
         print("4. Add Poultry")
@@ -20,19 +22,19 @@ def run_dashboard(farmer: Farmer, save_fn) -> None:
         choice = prompt_choice("Choose (1-8): ", ["1", "2", "3", "4", "5", "6", "7", "8"])
 
         if choice == "1":
-            manage_farm(farmer, save_fn)
+            active_farm = manage_farms(farmer, active_farm, save_fn)
         elif choice == "2":
-            add_livestock(farm, save_fn)
+            add_livestock(active_farm, save_fn)
         elif choice == "3":
-            add_crop_plot(farm, save_fn)
+            add_crop_plot(active_farm, save_fn)
         elif choice == "4":
-            add_poultry(farm, save_fn)
+            add_poultry(active_farm, save_fn)
         elif choice == "5":
-            view_assets(farm)
+            view_assets(active_farm)
         elif choice == "6":
-            assign_care_task(farm, save_fn)
+            assign_care_task(active_farm, save_fn)
         elif choice == "7":
-            view_assignments(farm)
+            view_assignments(active_farm)
         elif choice == "8":
             print("Logged out.")
             break

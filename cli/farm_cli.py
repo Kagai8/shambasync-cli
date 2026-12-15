@@ -4,22 +4,13 @@ from models.livestock import Livestock
 from models.crop_plot import CropPlot
 from models.poultry import Poultry
 from log.logger import get_logger
-from cli.validators import prompt_date, prompt_float, prompt_int, prompt_non_empty
+from cli.validators import prompt_choice, prompt_date, prompt_float, prompt_int, prompt_non_empty
 
 logger = get_logger("shambasync.farm")
 
 
-def get_active_farm(farmer: Farmer) -> Farm | None:
-    return farmer.farms[0] if farmer.farms else None
-
-
-def manage_farm(farmer: Farmer, save_fn) -> Farm:
-    existing = get_active_farm(farmer)
-    if existing:
-        print(f"\n{existing.summary()}")
-        return existing
-
-    print("\n--- Create Your Farm ---")
+def create_farm(farmer: Farmer, save_fn) -> Farm:
+    print("\n--- Create a Farm ---")
     farm_name = prompt_non_empty("Farm Name: ")
     country = prompt_non_empty("Country (e.g. Kenya): ")
     county = prompt_non_empty("County: ")
@@ -42,9 +33,33 @@ def manage_farm(farmer: Farmer, save_fn) -> Farm:
     return new_farm
 
 
+def manage_farms(farmer: Farmer, active_farm: Farm | None, save_fn) -> Farm | None:
+    if not farmer.farms:
+        return create_farm(farmer, save_fn)
+
+    print("\n--- My Farms ---")
+    for idx, farm in enumerate(farmer.farms, start=1):
+        marker = " [ACTIVE]" if active_farm and farm.farm_id == active_farm.farm_id else ""
+        print(f"{idx}. {farm.summary()}{marker}")
+
+    print("\nOptions: [C] Create another farm | [S] Switch active farm | [B] Back")
+    action = prompt_choice("Choose (C/S/B): ", ["C", "S", "B"])
+
+    if action == "C":
+        return create_farm(farmer, save_fn)
+    if action == "S":
+        idx = prompt_int("Enter farm number to activate: ", min_value=1) - 1
+        if idx < len(farmer.farms):
+            chosen = farmer.farms[idx]
+            print(f"Switched active farm to '{chosen.farm_title}'.")
+            return chosen
+        print("Invalid farm number.")
+    return active_farm
+
+
 def add_livestock(farm: Farm | None, save_fn) -> None:
     if not farm:
-        print("Create your farm first (Option 1).")
+        print("Create a farm first (Option 1).")
         return
 
     print("\n--- Add Livestock ---")
@@ -63,7 +78,7 @@ def add_livestock(farm: Farm | None, save_fn) -> None:
 
 def add_crop_plot(farm: Farm | None, save_fn) -> None:
     if not farm:
-        print("Create your farm first (Option 1).")
+        print("Create a farm first (Option 1).")
         return
 
     print("\n--- Add Crop Plot ---")
@@ -82,7 +97,7 @@ def add_crop_plot(farm: Farm | None, save_fn) -> None:
 
 def add_poultry(farm: Farm | None, save_fn) -> None:
     if not farm:
-        print("Create your farm first (Option 1).")
+        print("Create a farm first (Option 1).")
         return
 
     print("\n--- Add Poultry Flock ---")
@@ -101,7 +116,7 @@ def add_poultry(farm: Farm | None, save_fn) -> None:
 
 def view_assets(farm: Farm | None) -> None:
     if not farm or not farm.assets:
-        print("\nNo assets recorded yet.")
+        print("\nNo assets recorded on this farm yet.")
         return
 
     print(f"\n{farm.summary()}")

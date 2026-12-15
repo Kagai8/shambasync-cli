@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "farmer_id": "FRM-C86B5A",
+    "full_name": "Test User",
+    "email": "testuser@gmail.com",
+    "phone": "0722988486",
+    "password": "123456",
+    "farms": [
+      {
+        "farm_id": "SHB-A7AC2D",
+        "farmer_id": "FRM-C86B5A",
+        "farm_name": "Test User Mlolongo Farm",
+        "owner_name": "Test User",
+        "country": "Kenya",
+        "county": "Machakos",
+        "sub_county": "",
+        "total_acres": 12.0,
+        "water_source": "Irrigation",
+        "assets": [
+          {
+            "asset_id": "AST-EF374C",
+            "asset_type": "LIVESTOCK",
+            "farm_id": "SHB-A7AC2D",
+            "name": "Mexy",
+            "tag_code": "COW-001",
+            "acquired_date": "2026-12-15",
+            "notes": "",
+            "care_tasks": [
+              {
+                "task_id": "TASK-ACC353",
+                "title": "FMD Vaccination",
+                "category": "Livestock",
+                "scheduled_date": "2026-12-28",
+                "status": "Pending"
+              }
+            ],
+            "species": "Cattle",
+            "breed": "Friesian",
+            "weight_kg": 30.0,
+            "health_status": "Healthy"
+          }
+        ]
+      }
+    ]
+  }
+]
