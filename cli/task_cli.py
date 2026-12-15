@@ -1,4 +1,3 @@
-import uuid
 from models.farm import Farm
 from models.care_task import CareTask
 from models.asset_task_assignment import AssetTaskAssignment
@@ -21,7 +20,7 @@ def assign_care_task(
 
     print("\n--- Select Asset ---")
     for idx, asset in enumerate(farm.assets, start=1):
-        print(f"{idx}. {asset.name} ({asset.ASSET_TYPE})")
+        print(f"{idx}. {asset.name} [{asset.tag_code}] ({asset.ASSET_TYPE})")
     asset_idx = prompt_int("Asset number: ", min_value=1) - 1
     if asset_idx >= len(farm.assets):
         print("Invalid asset selection.")
@@ -35,20 +34,19 @@ def assign_care_task(
         print("Invalid task selection.")
         return
 
-    due_date = prompt_date("Due Date (YYYY-MM-DD): ")
+    scheduled_date = prompt_date("Scheduled Date (YYYY-MM-DD): ")
     selected_asset = farm.assets[asset_idx]
     selected_task = care_tasks[task_idx]
 
     assignment = AssetTaskAssignment(
-        f"ASN-{uuid.uuid4().hex[:6].upper()}",
-        selected_asset.asset_id,
-        selected_task.task_id,
-        due_date,
+        asset_id=selected_asset.asset_id,
+        task_id=selected_task.task_id,
+        scheduled_date=scheduled_date,
     )
     assignments.append(assignment)
     save_fn()
     logger.info("Assigned %s to %s", selected_task.title, selected_asset.name)
-    print(f"Assigned '{selected_task.title}' to '{selected_asset.name}' (Due: {due_date}).")
+    print(f"Assigned '{selected_task.title}' to '{selected_asset.name}' (Date: {scheduled_date}).")
 
 
 def view_assignments(
@@ -73,4 +71,4 @@ def view_assignments(
     for idx, asn in enumerate(farm_assignments, start=1):
         asset_name = asset_map.get(asn.asset_id, "Unknown")
         task_title = task_map.get(asn.task_id, "Unknown")
-        print(f"{idx}. {task_title} -> {asset_name} | Due: {asn.due_date} | Status: {asn.status}")
+        print(f"{idx}. {task_title} -> {asset_name} | Date: {asn.scheduled_date} | Status: {asn.status}")
