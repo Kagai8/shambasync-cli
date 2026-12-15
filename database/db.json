@@ -40,6 +40,59 @@
             "health_status": "Healthy"
           }
         ]
+      },
+      {
+        "farm_id": "SHB-F1ADD0",
+        "farmer_id": "FRM-C86B5A",
+        "farm_name": "Test User Dagoretti Farm",
+        "owner_name": "Test User",
+        "country": "Kenya",
+        "county": "Nairobi",
+        "sub_county": "",
+        "total_acres": 2.0,
+        "water_source": "Irrigation",
+        "assets": [
+          {
+            "asset_id": "AST-B5A2D3",
+            "asset_type": "LIVESTOCK",
+            "farm_id": "SHB-F1ADD0",
+            "name": "Nelly",
+            "tag_code": "COW-002",
+            "acquired_date": "2026-12-15",
+            "notes": "",
+            "care_tasks": [],
+            "species": "Goat",
+            "breed": "Toggenburg",
+            "weight_kg": 2.0,
+            "health_status": "Healthy"
+          },
+          {
+            "asset_id": "AST-840FDF",
+            "asset_type": "CROP_PLOT",
+            "farm_id": "SHB-F1ADD0",
+            "name": "Center Field",
+            "tag_code": "PLT-001",
+            "acquired_date": "2026-12-15",
+            "notes": "",
+            "care_tasks": [],
+            "crop_type": "Tea",
+            "acres_allocated": 1.0,
+            "expected_harvest_date": "2026-03-23"
+          },
+          {
+            "asset_id": "AST-D7BC08",
+            "asset_type": "POULTRY",
+            "farm_id": "SHB-F1ADD0",
+            "name": "November A",
+            "tag_code": "PLY-002",
+            "acquired_date": "2026-12-15",
+            "notes": "",
+            "care_tasks": [],
+            "bird_type": "Layers",
+            "flock_count": 7,
+            "purpose": "Eggs"
+          }
+        ]
       }
     ]
   }

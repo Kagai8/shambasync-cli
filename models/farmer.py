@@ -5,15 +5,13 @@ from models.farm import Farm
 
 
 class Farmer:
-    """1:N Parent -> owns many Farm objects in self.farms and handles JSON storage."""
-
     def __init__(self, full_name: str, email: str, phone: str, password: str, farmer_id: str | None = None):
         self.farmer_id = farmer_id or f"FRM-{uuid.uuid4().hex[:6].upper()}"
         self.full_name = full_name
         self.email = email
         self.phone = phone
         self.password = password
-        self.farms: list[Farm] = []  # <-- 1:N list (One Farmer -> Many Farms)
+        self.farms: list[Farm] = []  
 
     @property
     def full_name(self) -> str:

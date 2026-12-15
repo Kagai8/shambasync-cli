@@ -4,7 +4,6 @@ from models.care_task import CareTask
 
 
 class FarmAsset:
-    """Base asset owned by a Farm (via farm_id) with many CareTasks."""
 
     ASSET_TYPE = "ASSET"
 
@@ -18,12 +17,12 @@ class FarmAsset:
         asset_id: str | None = None,
     ):
         self.asset_id = asset_id or f"AST-{uuid.uuid4().hex[:6].upper()}"
-        self.farm_id = farm_id  # <-- Foreign Key pointing to Farm.farm_id
+        self.farm_id = farm_id  
         self.name = name.strip()
         self.tag_code = tag_code.strip().upper()
         self.acquired_date = acquired_date or date.today().isoformat()
         self.notes = notes.strip()
-        self.care_tasks: list[CareTask] = []  # <-- 1:N / M:N list of CareTasks
+        self.care_tasks: list[CareTask] = []  
 
     def assign_task(self, task: CareTask) -> None:
         """Link this FarmAsset and CareTask together (M:N)."""

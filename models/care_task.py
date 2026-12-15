@@ -3,7 +3,6 @@ from datetime import date
 
 
 class CareTask:
-    """Care task that can be linked to many FarmAssets (M:N)."""
 
     def __init__(
         self,

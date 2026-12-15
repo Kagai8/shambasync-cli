@@ -5,7 +5,6 @@ from models.poultry import Poultry
 
 
 class Farm:
-    """Child of Farmer (via farmer_id) and 1:N Parent of FarmAssets (via self.assets)."""
 
     def __init__(
         self,
@@ -20,7 +19,7 @@ class Farm:
         farm_id: str | None = None,
     ):
         self.farm_id = farm_id or f"SHB-{uuid.uuid4().hex[:6].upper()}"
-        self.farmer_id = farmer_id  # <-- Foreign Key pointing to Farmer.farmer_id
+        self.farmer_id = farmer_id  
         self.owner_name = owner_name.strip()
         self.farm_name = farm_name.strip()
         self.country = country.strip()
@@ -28,7 +27,7 @@ class Farm:
         self.sub_county = sub_county.strip()
         self.total_acres = float(total_acres)
         self.water_source = water_source.strip()
-        self.assets: list = []  # <-- 1:N list (One Farm -> Many FarmAssets)
+        self.assets: list = []  
 
     @property
     def farm_title(self) -> str:
