@@ -1,11 +1,11 @@
-from database.db_handler import DatabaseHandler
+from models.farmer import Farmer
 from cli.validators import prompt_choice
 from cli.auth_cli import register_farmer, login_farmer
 from cli.farm_cli import get_active_farm, manage_farm, add_livestock, add_crop_plot, add_poultry, view_assets
 from cli.task_cli import assign_care_task, view_assignments
 
 
-def run_dashboard(farmer, care_tasks, save_fn) -> None:
+def run_dashboard(farmer: Farmer, save_fn) -> None:
     while True:
         farm = get_active_farm(farmer)
         print(f"\n=== Welcome, {farmer.full_name} ===")
@@ -30,20 +30,19 @@ def run_dashboard(farmer, care_tasks, save_fn) -> None:
         elif choice == "5":
             view_assets(farm)
         elif choice == "6":
-            assign_care_task(farm, care_tasks, save_fn)
+            assign_care_task(farm, save_fn)
         elif choice == "7":
-            view_assignments(farm, care_tasks)
+            view_assignments(farm)
         elif choice == "8":
             print("Logged out.")
             break
 
 
 def main() -> None:
-    db = DatabaseHandler()
-    data = db.load_all()
+    farmers = Farmer.load_all()
 
     def save_fn():
-        db.save_all(data["farmers"], data["care_tasks"])
+        Farmer.save_all(farmers)
 
     while True:
         print("\n=== SHAMBASYNC CLI ===")
@@ -53,11 +52,11 @@ def main() -> None:
         choice = prompt_choice("Choose (1-3): ", ["1", "2", "3"])
 
         if choice == "1":
-            register_farmer(data["farmers"], save_fn)
+            register_farmer(farmers, save_fn)
         elif choice == "2":
-            farmer = login_farmer(data["farmers"])
+            farmer = login_farmer(farmers)
             if farmer:
-                run_dashboard(farmer, data["care_tasks"], save_fn)
+                run_dashboard(farmer, save_fn)
         elif choice == "3":
             print("Goodbye!")
             break

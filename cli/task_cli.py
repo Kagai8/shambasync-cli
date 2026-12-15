@@ -1,12 +1,19 @@
 from models.farm import Farm
 from models.care_task import CareTask
 from log.logger import get_logger
-from cli.validators import prompt_date, prompt_int
+from cli.validators import prompt_date, prompt_int, prompt_non_empty
 
 logger = get_logger("shambasync.tasks")
 
+DEFAULT_TASKS = [
+    ("FMD Vaccination", "Livestock"),
+    ("Deworming", "Livestock"),
+    ("Drip Irrigation Check", "Crop"),
+    ("Newcastle Vaccine", "Poultry"),
+]
 
-def assign_care_task(farm: Farm | None, care_tasks: list[CareTask], save_fn) -> None:
+
+def assign_care_task(farm: Farm | None, save_fn) -> None:
     if not farm or not farm.assets:
         print("\nAdd an asset first before assigning tasks.")
         return
@@ -20,37 +27,41 @@ def assign_care_task(farm: Farm | None, care_tasks: list[CareTask], save_fn) -> 
         return
 
     print("\n--- Select Care Task ---")
-    for idx, task in enumerate(care_tasks, start=1):
-        print(f"{idx}. {task.title} [{task.category}]")
-    task_idx = prompt_int("Task number: ", min_value=1) - 1
-    if task_idx >= len(care_tasks):
+    for idx, (title, category) in enumerate(DEFAULT_TASKS, start=1):
+        print(f"{idx}. {title} [{category}]")
+    print(f"{len(DEFAULT_TASKS) + 1}. Custom Care Task")
+
+    task_choice = prompt_int("Task number: ", min_value=1)
+    if 1 <= task_choice <= len(DEFAULT_TASKS):
+        title, category = DEFAULT_TASKS[task_choice - 1]
+    elif task_choice == len(DEFAULT_TASKS) + 1:
+        title = prompt_non_empty("Task Title: ")
+        category = prompt_non_empty("Category (Livestock / Crop / Poultry): ")
+    else:
         print("Invalid task selection.")
         return
 
     scheduled_date = prompt_date("Scheduled Date (YYYY-MM-DD): ")
     selected_asset = farm.assets[asset_idx]
-    selected_task = care_tasks[task_idx]
 
-    selected_asset.assign_task(selected_task, scheduled_date)
+    task = CareTask(title=title, category=category, scheduled_date=scheduled_date)
+    selected_asset.assign_task(task)
     save_fn()
-    logger.info("Assigned %s to %s", selected_task.title, selected_asset.name)
-    print(f"Assigned '{selected_task.title}' to '{selected_asset.name}' (Date: {scheduled_date}).")
+    logger.info("Assigned %s to %s", task.title, selected_asset.name)
+    print(f"Assigned '{task.title}' to '{selected_asset.name}' (Date: {scheduled_date}).")
 
 
-def view_assignments(farm: Farm | None, care_tasks: list[CareTask]) -> None:
+def view_assignments(farm: Farm | None) -> None:
     if not farm or not farm.assets:
         print("\nNo farm assets found.")
         return
 
-    task_titles = {t.task_id: t.title for t in care_tasks}
     found = False
-
     print("\n--- Scheduled Care Tasks ---")
     for asset in farm.assets:
-        for asn in asset.assignments:
+        for task in asset.care_tasks:
             found = True
-            title = task_titles.get(asn.task_id, "Unknown Task")
-            print(f"- {title} -> {asset.name} [{asset.tag_code}] | Date: {asn.scheduled_date} | Status: {asn.status}")
+            print(f"- {task.title} [{task.category}] -> {asset.name} ({asset.tag_code}) | Date: {task.scheduled_date} | Status: {task.status}")
 
     if not found:
         print("No care tasks assigned yet.")

@@ -1,8 +1,11 @@
+import json
 import uuid
+from pathlib import Path
+from models.farm import Farm
 
 
 class Farmer:
-    """1:N Parent -> owns many Farm objects in self.farms."""
+    """1:N Parent -> owns many Farm objects in self.farms and handles JSON storage."""
 
     def __init__(self, full_name: str, email: str, phone: str, password: str, farmer_id: str | None = None):
         self.farmer_id = farmer_id or f"FRM-{uuid.uuid4().hex[:6].upper()}"
@@ -10,7 +13,7 @@ class Farmer:
         self.email = email
         self.phone = phone
         self.password = password
-        self.farms: list = []  # <-- 1:N list (One Farmer -> Many Farms)
+        self.farms: list[Farm] = []  # <-- 1:N list (One Farmer -> Many Farms)
 
     @property
     def full_name(self) -> str:
@@ -47,7 +50,7 @@ class Farmer:
     def verify_password(self, candidate: str) -> bool:
         return self._password == candidate
 
-    def add_farm(self, farm) -> None:
+    def add_farm(self, farm: Farm) -> None:
         """Attach a Farm to this Farmer (1:N)."""
         farm.farmer_id = self.farmer_id
         if farm not in self.farms:
@@ -60,17 +63,34 @@ class Farmer:
             "email": self.email,
             "phone": self.phone.strip(),
             "password": self._password,
+            "farms": [f.to_dict() for f in self.farms],
         }
 
     @classmethod
     def from_dict(cls, data: dict) -> "Farmer":
-        return cls(
+        farmer = cls(
             farmer_id=data["farmer_id"],
             full_name=data["full_name"],
             email=data["email"],
             phone=data.get("phone", ""),
             password=data["password"],
         )
+        for f_data in data.get("farms", []):
+            farmer.add_farm(Farm.from_dict(f_data))
+        return farmer
 
-    def __repr__(self) -> str:
-        return f"Farmer(id={self.farmer_id!r}, name={self.full_name!r}, farms={len(self.farms)})"
+    @classmethod
+    def save_all(cls, farmers: list["Farmer"], filepath: str = "database/db.json") -> None:
+        path = Path(filepath)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps([f.to_dict() for f in farmers], indent=2))
+
+    @classmethod
+    def load_all(cls, filepath: str = "database/db.json") -> list["Farmer"]:
+        path = Path(filepath)
+        if not path.exists():
+            return []
+        raw = json.loads(path.read_text())
+        if isinstance(raw, list):
+            return [cls.from_dict(item) for item in raw]
+        return []

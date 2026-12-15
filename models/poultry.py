@@ -1,9 +1,8 @@
 from models.farm_asset import FarmAsset
+from models.care_task import CareTask
 
 
 class Poultry(FarmAsset):
-    """Child class representing a poultry flock inheriting from FarmAsset."""
-
     ASSET_TYPE = "POULTRY"
 
     def __init__(
@@ -18,14 +17,7 @@ class Poultry(FarmAsset):
         notes: str = "",
         asset_id: str | None = None,
     ):
-        super().__init__(
-            farm_id=farm_id,
-            name=name,
-            tag_code=tag_code,
-            acquired_date=acquired_date,
-            notes=notes,
-            asset_id=asset_id,
-        )
+        super().__init__(farm_id, name, tag_code, acquired_date, notes, asset_id)
         self.bird_type = bird_type.strip()
         self.flock_count = int(flock_count)
         self.purpose = purpose.strip()
@@ -47,7 +39,7 @@ class Poultry(FarmAsset):
 
     @classmethod
     def from_dict(cls, data: dict) -> "Poultry":
-        return cls(
+        flock = cls(
             asset_id=data["asset_id"],
             farm_id=data["farm_id"],
             name=data["name"],
@@ -58,3 +50,6 @@ class Poultry(FarmAsset):
             acquired_date=data.get("acquired_date"),
             notes=data.get("notes", ""),
         )
+        for t in data.get("care_tasks", []):
+            flock.assign_task(CareTask.from_dict(t))
+        return flock
