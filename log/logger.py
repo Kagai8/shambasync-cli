@@ -6,7 +6,7 @@ LOG_FILE = LOG_DIR / "shambasync.log"
 
 
 def get_logger(name: str = "shambasync") -> logging.Logger:
-    """Configure and return a file logger writing to log/shambasync.log."""
+    
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
     logger = logging.getLogger(name)

@@ -14,7 +14,7 @@ def prompt_password(prompt: str = "Password (min 6 chars): ") -> str:
 
 
 def register_farmer(farmers: list[Farmer], save_fn) -> Farmer:
-    """Prompt for farmer details, create a Farmer object, and save."""
+    
     print("\n--- Register Farmer ---")
     full_name = prompt_non_empty("Full Name: ")
     email = prompt_email("Email: ")
@@ -30,7 +30,7 @@ def register_farmer(farmers: list[Farmer], save_fn) -> Farmer:
 
 
 def login_farmer(farmers: list[Farmer]) -> Farmer | None:
-    """Authenticate a registered farmer by email and password."""
+    
     email = prompt_email("\nEnter your registered email: ")
     password = input("Password: ").strip()
     for farmer in farmers:
