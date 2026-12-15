@@ -1,42 +1,39 @@
 import uuid
-from datetime import date
 
 
-class AssetTaskAssignment:
-    """Association class connecting FarmAsset <-> CareTask (Many-to-Many)."""
+class CareTask:
+    """Represents a farm treatment or agronomy task that can apply to many assets (M:N)."""
 
-    def __init__(
-        self,
-        asset_id: str,
-        task_id: str,
-        scheduled_date: str | None = None,
-        status: str = "Pending",
-        assignment_id: str | None = None,
-    ):
-        self.assignment_id = assignment_id or f"ASN-{uuid.uuid4().hex[:6].upper()}"
-        self.asset_id = asset_id
-        self.task_id = task_id
-        self.scheduled_date = scheduled_date or date.today().isoformat()
-        self.status = status
+    def __init__(self, title: str, category: str, description: str = "", task_id: str | None = None):
+        self.task_id = task_id or f"TASK-{uuid.uuid4().hex[:6].upper()}"
+        self.title = title
+        self.category = category.strip().title()
+        self.description = description.strip()
 
-    def mark_completed(self) -> None:
-        self.status = "Completed"
+    @property
+    def title(self) -> str:
+        return self._title
+
+    @title.setter
+    def title(self, value: str) -> None:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Care task title cannot be empty.")
+        self._title = cleaned
 
     def to_dict(self) -> dict:
         return {
-            "assignment_id": self.assignment_id,
-            "asset_id": self.asset_id,
             "task_id": self.task_id,
-            "scheduled_date": self.scheduled_date,
-            "status": self.status,
+            "title": self.title,
+            "category": self.category,
+            "description": self.description,
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "AssetTaskAssignment":
+    def from_dict(cls, data: dict) -> "CareTask":
         return cls(
-            assignment_id=data["assignment_id"],
-            asset_id=data["asset_id"],
             task_id=data["task_id"],
-            scheduled_date=data.get("scheduled_date"),
-            status=data.get("status", "Pending"),
+            title=data["title"],
+            category=data.get("category", "General"),
+            description=data.get("description", ""),
         )
